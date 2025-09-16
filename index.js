@@ -5,6 +5,7 @@
 var express = require('express');
 var app = express();
 
+
 // enable CORS (https://en.wikipedia.org/wiki/Cross-origin_resource_sharing)
 // so that your API is remotely testable by FCC 
 var cors = require('cors');
@@ -17,11 +18,35 @@ app.use(express.static('public'));
 app.get("/", function (req, res) {
   res.sendFile(__dirname + '/views/index.html');
 });
-
+const isInvalidDate = (date) => date.toUTCString() === "Invalid Date"
 
 // your first API endpoint... 
-app.get("/api/hello", function (req, res) {
-  res.json({greeting: 'hello API'});
+app.get("/api/:date?", function (req, res) {
+  let dateString = req.params.date;
+  let date;
+
+  if (!dateString) {
+    // ✅ No parameter → use current date/time
+    date = new Date();
+  } else {
+    // Try parsing normal date string
+    date = new Date(dateString);
+    if (date.toUTCString() === "Invalid Date") {
+      // If parsing fails, try treating it as a unix timestamp
+      let intVal = parseInt(dateString);
+      date = new Date(intVal);
+    }
+  }
+
+  if (date.toUTCString() === "Invalid Date") {
+    return res.json({ error: "Invalid Date" });
+  }
+
+  // ✅ Always return unix and utc
+  res.json({
+    unix: date.getTime(),
+    utc: date.toUTCString()
+  });
 });
 
 
